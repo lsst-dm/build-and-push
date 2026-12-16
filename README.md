@@ -42,4 +42,11 @@ jobs:
 
 - `tag` (string) the tag of the image that was pushed.
 
+## Testing
+
+The `Test action` workflow runs this action on `tests/Dockerfile` for every
+pull request.
+It builds for `linux/amd64` and `linux/arm64` but does not push, so the
+registry login steps are not exercised.
+
 ### Inspired by [build-and-push-to-ghcr](https://github.com/lsst-sqre/build-and-push-to-ghcr)
