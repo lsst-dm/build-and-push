@@ -41,8 +41,7 @@ inputs:
   no-cache:
     description: "Disables caching"
     required: false
-    default: false
-    type: boolean
+    default: "false"
 outputs:
   tag:
     description: "The tag of the Docker image that was built."
@@ -102,7 +101,10 @@ runs:
         tags: ${{ steps.meta.outputs.tags }}
         build-args: ${{ inputs.build-args }}
         labels: ${{ inputs.labels }}
-        cache-from: ${{ inputs.no-cache && 'type=gha' || '' }}
+        # Action inputs are always strings, and any non-empty string
+        # (including "false") is truthy, so parse the value with fromJSON.
+        cache-from: >
+          ${{ fromJSON(inputs.no-cache) != true && 'type=gha' || '' }}
         cache-to: >
-          ${{ inputs.no-cache && 'type=gha,mode=max' || '' }}
-        no-cache: ${{ inputs.no-cache }}
+          ${{ fromJSON(inputs.no-cache) != true && 'type=gha,mode=max' || '' }}
+        no-cache: ${{ fromJSON(inputs.no-cache) == true }}
