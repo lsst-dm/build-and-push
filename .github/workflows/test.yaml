@@ -1,0 +1,41 @@
+name: Test action
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        no-cache: [false, true]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Build only: pushing would need a writable token, which Dependabot
+      # pull requests do not get. The registry login steps are therefore
+      # skipped by the action.
+      - name: Run build-and-push
+        id: build
+        uses: ./
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          context: tests
+          dockerfile: tests/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: false
+          no-cache: ${{ matrix.no-cache }}
+
+      - name: Check outputs
+        env:
+          TAGS: ${{ steps.build.outputs.tag }}
+        run: |
+          echo "Tags: $TAGS"
+          grep -q "^ghcr.io/${GITHUB_REPOSITORY}:" <<< "$TAGS"
